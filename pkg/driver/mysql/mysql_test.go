@@ -237,6 +237,12 @@ func TestMySQLDumpArgs(t *testing.T) {
 		// mysql://alice:pw@bob:5678/mydb?socket=/var/run/mysqld/mysqld.sock
 		{"MySQL 5.7.44", "mysqldump", "mysqldump  Ver 10.13 Distrib 5.7.44, for Linux (x86_64)", "mysql://alice:pw@bob:5678/mydb?socket=/var/run/mysqld/mysqld.sock", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl=false", "--socket=/var/run/mysqld/mysqld.sock", "--user=alice", "--password=pw", "mydb"}},
 		{"MySQL 8.4.7", "mysqldump", "mysqldump  Ver 8.4.7 for Linux on x86_64 (MySQL Community Server - GPL)", "mysql://alice:pw@bob:5678/mydb?socket=/var/run/mysqld/mysqld.sock", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl-mode=DISABLED", "--socket=/var/run/mysqld/mysqld.sock", "--user=alice", "--password=pw", "mydb"}},
+
+		// mysqldump would use a unix socket for localhost, or without a host
+		{"MySQL 8.4.7", "mysqldump", "mysqldump  Ver 8.4.7 for Linux on x86_64 (MySQL Community Server - GPL)", "mysql://alice:pw@localhost:5678/mydb", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl-mode=DISABLED", "--protocol=tcp", "--host=localhost", "--port=5678", "--user=alice", "--password=pw", "mydb"}},
+		{"MariaDB 11.8.5", "mariadb-dump", "mariadb-dump from 11.8.5-MariaDB, client 10.19 for debian-linux-gnu (x86_64)", "mysql://alice:pw@localhost/mydb", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl=false", "--protocol=tcp", "--host=localhost", "--user=alice", "--password=pw", "mydb"}},
+		{"MySQL 8.4.7", "mysqldump", "mysqldump  Ver 8.4.7 for Linux on x86_64 (MySQL Community Server - GPL)", "mysql://alice:pw@/mydb", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl-mode=DISABLED", "--protocol=tcp", "--user=alice", "--password=pw", "mydb"}},
+		{"MySQL 8.4.7", "mysqldump", "mysqldump  Ver 8.4.7 for Linux on x86_64 (MySQL Community Server - GPL)", "mysql://alice:pw@localhost/mydb?socket=/var/run/mysqld/mysqld.sock", []string{"--opt", "--routines", "--no-data", "--skip-dump-date", "--skip-add-drop-table", "--ssl-mode=DISABLED", "--socket=/var/run/mysqld/mysqld.sock", "--user=alice", "--password=pw", "mydb"}},
 	}
 
 	for _, c := range cases {

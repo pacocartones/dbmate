@@ -250,10 +250,17 @@ func (drv *Driver) mysqldumpArgs(ver *mysqldumpVersion, userArgs ...string) []st
 	if socket != "" {
 		args = append(args, "--socket="+socket)
 	} else {
-		if hostname := drv.databaseURL.Hostname(); hostname != "" {
-			args = append(args, "--host="+hostname)
+		hostname, port := drv.databaseURL.Hostname(), drv.databaseURL.Port()
+		if hostname == "" || hostname == "localhost" {
+			// mysqldump would use a unix socket here, but dbmate connects over TCP
+			args = append(args, "--protocol=tcp")
+			hostname = "localhost"
+			if port == "" {
+				port = "3306"
+			}
 		}
-		if port := drv.databaseURL.Port(); port != "" {
+		args = append(args, "--host="+hostname)
+		if port != "" {
 			args = append(args, "--port="+port)
 		}
 	}
